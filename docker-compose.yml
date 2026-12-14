@@ -1,0 +1,54 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.5.8
+    ports:
+      - "5678:5678"
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB:?ustaw w .env}
+      DB_POSTGRESDB_USER: ${POSTGRES_USER:?ustaw w .env}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD:?ustaw w .env}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?ustaw w .env}
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?ustaw w .env}
+      POSTGRES_USER: ${POSTGRES_USER:?ustaw w .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ustaw w .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  greenmail:
+    image: greenmail/standalone:2.1.18
+    # Nadpisuje domyślne GREENMAIL_OPTS obrazu, które wyłączają logowanie.
+    # Login do skrzynki to pełny adres, np. kontakt@halny.test.
+    # Poczta jest trzymana w pamięci i znika po restarcie kontenera.
+    environment:
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.setup.test.smtp
+        -Dgreenmail.setup.test.imap
+        -Dgreenmail.hostname=0.0.0.0
+        -Dgreenmail.users.login=email
+        -Dgreenmail.users=kontakt:${MAIL_PASSWORD:?ustaw w .env}@halny.test,sprzedaz:${MAIL_PASSWORD}@halny.test,reklamacje:${MAIL_PASSWORD}@halny.test,ksiegowosc:${MAIL_PASSWORD}@halny.test,admin:${MAIL_PASSWORD}@halny.test,jan.kowalski:${MAIL_PASSWORD}@klient.test,anna.nowak:${MAIL_PASSWORD}@klient.test
+    ports:
+      - "3025:3025" # SMTP
+      - "3143:3143" # IMAP
+
+volumes:
+  n8n_data:
+  postgres_data:
