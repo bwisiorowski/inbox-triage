@@ -1,0 +1,111 @@
+{
+  "name": "imap-intake",
+  "nodes": [
+    {
+      "parameters": {
+        "format": "resolved",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3413d2bb-bac4-4d06-9764-6d81ed5b7c3e",
+      "name": "Email Trigger (IMAP)",
+      "credentials": {
+        "imap": {
+          "id": "NfPRna6ctasBVUot",
+          "name": "IMAP kontakt@halny.test"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a51936bf-b4a3-4a26-a117-8d256c49fc37",
+              "name": "source",
+              "value": "imap",
+              "type": "string"
+            },
+            {
+              "id": "393d57a3-dcbe-4480-bc1f-d5d32de18152",
+              "name": "from",
+              "value": "={{ $json.from.value[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "c12a0f7b-e20d-4e3b-936b-4c16265976dc",
+              "name": "subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "66fef157-2def-4b12-b672-c143fdf53b45",
+              "name": "body",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "04d92ed2-a335-47f7-92dc-1b753b8b2558",
+              "name": "received_at",
+              "value": "={{ $now.toUTC().toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "5a75489a-18b3-4d70-aa73-9cbaaed5553e",
+              "name": "has_attachments",
+              "value": "={{ Object.keys($binary || {}).length > 0 }}",
+              "type": "boolean"
+            },
+            {
+              "id": "16a46551-f130-43fb-8a8d-8ab1543f627c",
+              "name": "auto_submitted",
+              "value": "={{ !!$json.headers['auto-submitted'] }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        176,
+        0
+      ],
+      "id": "55f1e80d-4523-4f40-8da3-6fd991dcf601",
+      "name": "Normalize email"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Email Trigger (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Normalize email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "449a9315-3383-4e49-8047-64a3fcc5cb3e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8e682ec39ff78b1af552ac3ae2bf35ba690d42adc139fc1d86ac2af59c285aaa"
+  },
+  "nodeGroups": [],
+  "id": "519n0a3WRKJ4kA1E",
+  "tags": []
+}
