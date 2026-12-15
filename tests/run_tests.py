@@ -2,6 +2,7 @@
 albo żądanie do webhooka, czeka, aż w email_log pojawi się wpis, i porównuje go z tym,
 czego oczekujemy. Wyniki trafiają do tests/results.md."""
 
+import argparse
 import email
 import email.policy
 import imaplib
@@ -144,7 +145,7 @@ def post_webhook(msg_spec, token, api_key):
         return error.code, error.read()
 
 
-def run_message(channel, msg_spec, token, env, db):
+def run_message(channel, msg_spec, token, env, db, classifier=None):
     """Wysyła jedną wiadomość i sprawdza, co n8n z nią zrobił. Zwraca (ok, oczekiwane, otrzymane)."""
     expected = dict(msg_spec["expected"])
     exp_status = expected.pop("status", 200) if channel == "webhook" else None
@@ -162,6 +163,8 @@ def run_message(channel, msg_spec, token, env, db):
         want.insert(0, f"status={exp_status}")
         if ticket_pattern:
             want.append(f"ticket_id ~ {ticket_pattern}")
+    if classifier and exp_status in (None, 200):
+        want.append(f"classified_by={classifier}")
 
     mailboxes = []
     if expected.get("replied") is True:
@@ -198,6 +201,9 @@ def run_message(channel, msg_spec, token, env, db):
         actual = row.get(key, "<brak kolumny>")
         got.append(f"{key}={fmt(actual)}")
         ok &= actual == value
+    if classifier:
+        got.append(f"classified_by={fmt(row['classified_by'])}")
+        ok &= row["classified_by"] == classifier
     for label, addr in mailboxes:
         arrived = mail_arrived(addr, env["MAIL_PASSWORD"], baselines[addr], token)
         want.append(f"{label} w {addr}")
@@ -211,6 +217,10 @@ def cell(lines):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Testy E2E przepływów n8n.")
+    parser.add_argument("--classifier", choices=["llm", "rules"],
+                        help="wymagaj tej wartości classified_by w każdym sprawdzanym wpisie email_log")
+    args = parser.parse_args()
     # żeby print nie wywalał się na ą/ł w konsoli bez UTF-8
     sys.stdout.reconfigure(errors="replace")
     env = load_env(ROOT / ".env")
@@ -233,7 +243,7 @@ def main():
                 token = f"{run_id}-{number:02d}" + (f"-{index}" if len(messages) > 1 else "")
                 prefix = f"#{index}: " if len(messages) > 1 else ""
                 try:
-                    ok, w, g = run_message(case["channel"], msg_spec, token, env, db)
+                    ok, w, g = run_message(case["channel"], msg_spec, token, env, db, args.classifier)
                 except Exception as error:  # leci dalej, nawet jak jeden przypadek się wysypie
                     ok, w, g = False, [], [f"wyjątek: {type(error).__name__}: {error}"]
                 case_ok &= ok
@@ -245,7 +255,8 @@ def main():
             rows.append(f"| {cell([path.stem, case['name']])} | {cell(want)} | {cell(got)} | "
                         f"{'zaliczony' if case_ok else '**niezaliczony**'} |")
 
-    summary = f"Zaliczone: {passed}/{len(case_files)} (przebieg {run_id})"
+    mode = f", klasyfikator: {args.classifier}" if args.classifier else ""
+    summary = f"Zaliczone: {passed}/{len(case_files)} (przebieg {run_id}{mode})"
     report = ["# Wyniki testów przepływów n8n", "", summary, "",
               "| Przypadek | Oczekiwano | Otrzymano | Wynik |", "|---|---|---|---|", *rows, ""]
     (TESTS_DIR / "results.md").write_text("\n".join(report), encoding="utf-8")
