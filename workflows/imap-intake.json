@@ -40,7 +40,7 @@
             {
               "id": "c12a0f7b-e20d-4e3b-936b-4c16265976dc",
               "name": "subject",
-              "value": "={{ $json.subject }}",
+              "value": "={{ $json.subject ?? '' }}",
               "type": "string"
             },
             {
@@ -64,7 +64,7 @@
             {
               "id": "16a46551-f130-43fb-8a8d-8ab1543f627c",
               "name": "auto_submitted",
-              "value": "={{ !!$json.headers['auto-submitted'] }}",
+              "value": "={{ !!$json.headers['auto-submitted'] && !/:\\s*no\\s*$/i.test($json.headers['auto-submitted']) }}",
               "type": "boolean"
             }
           ]
@@ -136,7 +136,7 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -145,7 +145,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "8e113d85-4aac-40ca-8320-6c5793e183d6",
+  "versionId": "6b962913-d009-425b-a51d-95dbc32869ca",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "8e682ec39ff78b1af552ac3ae2bf35ba690d42adc139fc1d86ac2af59c285aaa"

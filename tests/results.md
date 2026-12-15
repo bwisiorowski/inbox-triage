@@ -1,6 +1,6 @@
 # Wyniki testów przepływów n8n
 
-Zaliczone: 17/19 (przebieg t9cda)
+Zaliczone: 19/19 (przebieg t3cc6)
 
 | Przypadek | Oczekiwano | Otrzymano | Wynik |
 |---|---|---|---|
@@ -11,9 +11,9 @@ Zaliczone: 17/19 (przebieg t9cda)
 | 05_other_trail<br>Pytanie o warunki na szlaku | category=other, replied=true, forwarded_to=null, odpowiedź w jan.kowalski@klient.test | category=other, replied=true, forwarded_to=null, odpowiedź w jan.kowalski@klient.test: jest | zaliczony |
 | 06_complaint_en<br>Reklamacja po angielsku | category=complaint | category=complaint | zaliczony |
 | 07_complaint_html_only<br>Reklamacja tylko w HTML, neutralny temat | category=complaint | category=complaint | zaliczony |
-| 08_empty_subject<br>Pusty temat, reklamacja w treści | category=complaint, replied=true | brak wiersza w email_log po 60 s | **niezaliczony** |
+| 08_empty_subject<br>Pusty temat, reklamacja w treści | category=complaint, replied=true, odpowiedź w anna.nowak@klient.test | category=complaint, replied=true, odpowiedź w anna.nowak@klient.test: jest | zaliczony |
 | 09_auto_replied<br>Autoodpowiedź (Auto-Submitted: auto-replied) | auto_submitted=true, replied=false | auto_submitted=true, replied=false | zaliczony |
-| 10_auto_submitted_no<br>Zwykła wiadomość z nagłówkiem Auto-Submitted: no | auto_submitted=false, replied=true, odpowiedź w anna.nowak@klient.test | auto_submitted=true, replied=false, odpowiedź w anna.nowak@klient.test: BRAK | **niezaliczony** |
+| 10_auto_submitted_no<br>Zwykła wiadomość z nagłówkiem Auto-Submitted: no | auto_submitted=false, replied=true, odpowiedź w anna.nowak@klient.test | auto_submitted=false, replied=true, odpowiedź w anna.nowak@klient.test: jest | zaliczony |
 | 11_noreply_sender<br>Nadawca noreply | replied=false | replied=false | zaliczony |
 | 12_internal_sender<br>Nadawca z domeny firmy (sprzedaz@halny.test) | replied=false | replied=false | zaliczony |
 | 13_reply_limit_24h<br>Limit jednej autoodpowiedzi na 24 h | #1: replied=true, odpowiedź w jan.kowalski@klient.test<br>#2: replied=false | #1: replied=true, odpowiedź w jan.kowalski@klient.test: jest<br>#2: replied=false | zaliczony |
@@ -22,4 +22,4 @@ Zaliczone: 17/19 (przebieg t9cda)
 | 16_webhook_invalid_json<br>Webhook z niepoprawnym JSON-em | status=422 | status=422 | zaliczony |
 | 17_webhook_missing_from<br>Webhook bez pola from | status=400 | status=400 | zaliczony |
 | 18_webhook_invalid_from<br>Webhook z niepoprawnym adresem w from | status=400 | status=400 | zaliczony |
-| 19_webhook_quote<br>Webhook: poprawne zapytanie ofertowe | status=200, category=quote_request, replied=true, forwarded_to=sprzedaz@halny.test, ticket_id ~ ^T-\d{4}$, odpowiedź w anna.nowak@klient.test, przekazanie w sprzedaz@halny.test | status=200, ticket_id=T-0036, category=quote_request, replied=true, forwarded_to=sprzedaz@halny.test, odpowiedź w anna.nowak@klient.test: jest, przekazanie w sprzedaz@halny.test: jest | zaliczony |
+| 19_webhook_quote<br>Webhook: poprawne zapytanie ofertowe | status=200, category=quote_request, replied=true, forwarded_to=sprzedaz@halny.test, ticket_id ~ ^T-\d{4}$, odpowiedź w anna.nowak@klient.test, przekazanie w sprzedaz@halny.test | status=200, ticket_id=T-0051, category=quote_request, replied=true, forwarded_to=sprzedaz@halny.test, odpowiedź w anna.nowak@klient.test: jest, przekazanie w sprzedaz@halny.test: jest | zaliczony |

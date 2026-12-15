@@ -1,6 +1,6 @@
 CREATE DATABASE halny;
 
--- Polecenie psql: wszystko poniżej trafia do bazy halny, nie do n8n.
+-- Przełączamy się na halny, inaczej tabela wylądowałaby w bazie n8n.
 \connect halny
 
 CREATE TABLE email_log (
