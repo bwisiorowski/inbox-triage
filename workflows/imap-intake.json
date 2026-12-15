@@ -79,6 +79,36 @@
       ],
       "id": "55f1e80d-4523-4f40-8da3-6fd991dcf601",
       "name": "Normalize email"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "PeTMloKuOWSIbqT1",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/PeTMloKuOWSIbqT1",
+          "cachedResultName": "process-message"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        0
+      ],
+      "id": "aa8a12b6-1f64-4b81-a5f2-48b721784a9f",
+      "name": "Call 'process-message'"
     }
   ],
   "pinData": {},
@@ -93,6 +123,17 @@
           }
         ]
       ]
+    },
+    "Normalize email": {
+      "main": [
+        [
+          {
+            "node": "Call 'process-message'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -100,7 +141,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "449a9315-3383-4e49-8047-64a3fcc5cb3e",
+  "versionId": "8e113d85-4aac-40ca-8320-6c5793e183d6",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "8e682ec39ff78b1af552ac3ae2bf35ba690d42adc139fc1d86ac2af59c285aaa"
