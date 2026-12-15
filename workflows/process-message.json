@@ -304,7 +304,7 @@
       "typeVersion": 2.9,
       "position": [
         592,
-        -208
+        352
       ],
       "id": "3b6b216d-ce33-4c4a-a522-aa4e35626604",
       "name": "Log to Postgres",
@@ -337,6 +337,49 @@
           "name": "Postgres halny"
         }
       }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0bd3a847-5e64-4d69-b5fa-246c1ace1d8a",
+              "name": "ticket_id",
+              "value": "={{ 'T-' + String($json.id).padStart(4, '0') }}",
+              "type": "string"
+            },
+            {
+              "id": "5f5a00ef-6872-41ae-8cc8-59503eaf170c",
+              "name": "category",
+              "value": "={{ $json.category }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        352
+      ],
+      "id": "e3e410e8-9e55-4fe0-b522-a437b8369212",
+      "name": "Result"
+    },
+    {
+      "parameters": {
+        "content": "Gałąź Log to Postgres musi zostać najniżej - n8n wykonuje gałęzie od góry do dołu.",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        288,
+        368
+      ],
+      "id": "a05d9a07-038d-4e66-96db-9ae445c89cc0",
+      "name": "Sticky Note"
     }
   ],
   "pinData": {},
@@ -416,14 +459,25 @@
           }
         ]
       ]
+    },
+    "Log to Postgres": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "0f3c6b7d-fc90-44e6-9d40-deee024112cd",
+  "versionId": "d6a37626-27d9-473b-b874-4d38e8eda9f6",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "8e682ec39ff78b1af552ac3ae2bf35ba690d42adc139fc1d86ac2af59c285aaa"

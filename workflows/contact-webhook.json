@@ -105,7 +105,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={\"status\": \"ok\"}",
+        "responseBody": "={{ { status: 'ok', ticket_id: $json.ticket_id, category: $json.category } }}",
         "options": {
           "responseCode": 200
         }
@@ -196,7 +196,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "c3d21ab7-2f59-4a4e-8621-bd482abd5dfa",
+  "versionId": "8ccc7a61-fec9-4bfc-82d9-e759fea082b0",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "8e682ec39ff78b1af552ac3ae2bf35ba690d42adc139fc1d86ac2af59c285aaa"
