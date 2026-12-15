@@ -1,0 +1,11 @@
+{
+  "name": "Webhook bez klucza API",
+  "channel": "webhook",
+  "messages": [
+    {
+      "api_key": "none",
+      "payload": {"from": "anna.nowak@klient.test", "subject": "Plecak jako bagaż podręczny", "body": "Dzień dobry, czy plecak Halny 45 l zmieści się jako bagaż podręczny w samolocie?"},
+      "expected": {"status": 403}
+    }
+  ]
+}

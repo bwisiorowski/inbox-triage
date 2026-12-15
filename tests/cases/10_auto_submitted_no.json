@@ -1,0 +1,13 @@
+{
+  "name": "Zwykła wiadomość z nagłówkiem Auto-Submitted: no",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "anna.nowak@klient.test",
+      "subject": "Rozmiarówka kurtek puchowych",
+      "headers": {"Auto-Submitted": "no"},
+      "body": "Dzień dobry,\n\nmam 168 cm i zwykle noszę M. Czy kurtki puchowe Halny są raczej luźne, czy lepiej wziąć L, żeby zmieścił się pod spodem polar?\n\nPozdrawiam\nAnna",
+      "expected": {"auto_submitted": false, "replied": true}
+    }
+  ]
+}

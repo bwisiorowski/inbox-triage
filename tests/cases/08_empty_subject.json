@@ -1,0 +1,12 @@
+{
+  "name": "Pusty temat, reklamacja w treści",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "anna.nowak@klient.test",
+      "subject": "",
+      "body": "dzień dobry\n\npodeszwa w butach Halny Ridge odkleiła się po trzech wyjściach, buty mam od miesiąca. Chcę złożyć reklamację, co mam zrobić?\n\nAnna Nowak\n\nWysłane z iPhone'a",
+      "expected": {"category": "complaint", "replied": true}
+    }
+  ]
+}

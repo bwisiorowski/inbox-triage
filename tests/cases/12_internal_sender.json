@@ -1,0 +1,12 @@
+{
+  "name": "Nadawca z domeny firmy (sprzedaz@halny.test)",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "sprzedaz@halny.test",
+      "subject": "Śpiwory Polar -10",
+      "body": "Cześć,\n\nmacie podgląd, ile zostało śpiworów Halny Polar -10? Klienci dopytują przed świętami.\n\nMarta, sprzedaż",
+      "expected": {"replied": false}
+    }
+  ]
+}

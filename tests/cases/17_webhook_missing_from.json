@@ -1,0 +1,10 @@
+{
+  "name": "Webhook bez pola from",
+  "channel": "webhook",
+  "messages": [
+    {
+      "payload": {"subject": "Karta podarunkowa", "body": "Da się u Was kupić kartę podarunkową na 300 zł?"},
+      "expected": {"status": 400}
+    }
+  ]
+}

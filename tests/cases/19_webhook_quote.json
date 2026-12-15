@@ -1,0 +1,10 @@
+{
+  "name": "Webhook: poprawne zapytanie ofertowe",
+  "channel": "webhook",
+  "messages": [
+    {
+      "payload": {"from": "anna.nowak@klient.test", "subject": "Oferta na kurtki dla klubu", "body": "Dzień dobry,\n\npiszę z Klubu Turystycznego Gorce z Nowego Targu. Chcielibyśmy zamówić 15 kurtek przeciwdeszczowych z naszym logo dla członków klubu. Prosimy o ofertę, liczymy na rabat przy takiej ilości.\n\nAnna Nowak\nskarbnik klubu"},
+      "expected": {"status": 200, "ticket_id_pattern": "^T-\\d{4}$", "category": "quote_request", "replied": true, "forwarded_to": "sprzedaz@halny.test"}
+    }
+  ]
+}

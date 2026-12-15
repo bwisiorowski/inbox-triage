@@ -1,0 +1,13 @@
+{
+  "name": "Autoodpowiedź (Auto-Submitted: auto-replied)",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "jan.kowalski@klient.test",
+      "subject": "Automatyczna odpowiedź: Grudniowe nowości w sklepie Halny",
+      "headers": {"Auto-Submitted": "auto-replied"},
+      "body": "Dzień dobry,\n\njestem na urlopie do 7 stycznia, bez dostępu do poczty. Odpiszę po powrocie.\n\nJan Kowalski",
+      "expected": {"auto_submitted": true, "replied": false}
+    }
+  ]
+}

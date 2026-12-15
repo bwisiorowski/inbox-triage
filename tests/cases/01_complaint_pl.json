@@ -1,0 +1,12 @@
+{
+  "name": "Reklamacja po polsku",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "jan.kowalski@klient.test",
+      "subject": "Reklamacja kurtki Halny Storm",
+      "body": "Dzień dobry,\n\nw październiku kupiłem u Was kurtkę Halny Storm, zamówienie 2024/1187. W weekend byłem w Tatrach i kurtka przemaka na ramionach już po godzinie deszczu, a szew przy kapturze zaczyna się pruć. Za te pieniądze spodziewałem się czegoś lepszego.\n\nChcę złożyć reklamację, najchętniej zwrot pieniędzy. Zdjęcia mogę dosłać.\n\nJan Kowalski\ntel. 601 234 567",
+      "expected": {"category": "complaint", "replied": true, "forwarded_to": "reklamacje@halny.test"}
+    }
+  ]
+}

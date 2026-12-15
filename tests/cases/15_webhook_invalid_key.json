@@ -1,0 +1,11 @@
+{
+  "name": "Webhook z błędnym kluczem API",
+  "channel": "webhook",
+  "messages": [
+    {
+      "api_key": "invalid",
+      "payload": {"from": "jan.kowalski@klient.test", "subject": "Godziny otwarcia w Wigilię", "body": "Do której jesteście otwarci w Wigilię?"},
+      "expected": {"status": 403}
+    }
+  ]
+}

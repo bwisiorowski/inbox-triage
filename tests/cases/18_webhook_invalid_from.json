@@ -1,0 +1,10 @@
+{
+  "name": "Webhook z niepoprawnym adresem w from",
+  "channel": "webhook",
+  "messages": [
+    {
+      "payload": {"from": "anna.nowak(at)klient.test", "subject": "Wypożyczenie raków", "body": "Wypożyczacie raki na weekend?"},
+      "expected": {"status": 400}
+    }
+  ]
+}

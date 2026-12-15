@@ -1,0 +1,13 @@
+{
+  "name": "Reklamacja tylko w HTML, neutralny temat",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "jan.kowalski@klient.test",
+      "subject": "Kurtka kupiona w listopadzie",
+      "html_only": true,
+      "body": "<div>Dzień dobry,</div><div><br></div><div>w listopadzie kupiłem softshell Halny Grań. Prałem go trzy razy, zgodnie z metką, a materiał na łokciach jest już rozerwany i zamek się zacina. Jak mogę złożyć reklamację?</div><div><br></div><div>Jan Kowalski</div>",
+      "expected": {"category": "complaint"}
+    }
+  ]
+}

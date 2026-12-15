@@ -1,0 +1,12 @@
+{
+  "name": "Pytanie o warunki na szlaku",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "jan.kowalski@klient.test",
+      "subject": "Warunki na szlaku do Morskiego Oka",
+      "body": "Hej,\n\nw sobotę chcę iść z Palenicy przez Morskie Oko na Szpiglasowy Wierch. Wiecie może, jak teraz wygląda szlak powyżej schroniska? Zastanawiam się, czy brać raki i czekan, czy wystarczą raczki.\n\nDzięki,\nJan",
+      "expected": {"category": "other", "replied": true, "forwarded_to": null}
+    }
+  ]
+}

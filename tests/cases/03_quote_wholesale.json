@@ -1,0 +1,12 @@
+{
+  "name": "Zapytanie o ceny hurtowe",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "jan.kowalski@klient.test",
+      "subject": "Ceny hurtowe kijków i czołówek",
+      "body": "Witam,\n\nprowadzę wypożyczalnię sprzętu w Szczawnicy i przed zimą chcę dokupić 40 par kijków trekkingowych i ok. 25 czołówek. Jaką cenę hurtową możecie dać przy takiej ilości i ile trwa realizacja? Czekam na ofertę.\n\nJan Kowalski\nWypożyczalnia Pod Prehybą",
+      "expected": {"category": "quote_request", "forwarded_to": "sprzedaz@halny.test"}
+    }
+  ]
+}

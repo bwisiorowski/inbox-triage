@@ -1,0 +1,12 @@
+{
+  "name": "Reklamacja po angielsku",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "anna.nowak@klient.test",
+      "subject": "Damaged tent (order 2024/1302)",
+      "body": "Hi,\n\nI ordered the Halny Trek 2 tent from you (order 2024/1302). The first time I pitched it one of the poles was cracked, and there's a small tear in the rainfly next to the zipper. I'd like to file a complaint and get a replacement.\n\nThanks,\nAnna Nowak",
+      "expected": {"category": "complaint"}
+    }
+  ]
+}

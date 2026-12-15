@@ -1,0 +1,12 @@
+{
+  "name": "Nadawca noreply",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "noreply@sklep-partner.test",
+      "subject": "Grudniowe nowości w katalogu Sklep Partner",
+      "body": "Szanowni Państwo,\n\nw grudniowym katalogu znajdą Państwo nowe modele raków i stuptutów.\n\nWiadomość wygenerowana automatycznie, prosimy na nią nie odpowiadać.\nSklep Partner sp. z o.o.",
+      "expected": {"replied": false}
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Kiedy dotrą moje buty",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "anna.nowak@klient.test",
+      "subject": "Kiedy dotrą moje buty?",
+      "body": "Dzień dobry,\n\ntydzień temu zamówiłam buty Halny Ridge (zamówienie nr 2024/1250), zapłaciłam od razu i od tamtej pory cisza, nie dostałam nawet maila o wysyłce. W piątek jadę w góry i bardzo na nie liczę. Kiedy mogę się ich spodziewać?\n\nAnna Nowak",
+      "expected": {"category": "order_status", "replied": true, "forwarded_to": null}
+    }
+  ]
+}

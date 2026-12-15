@@ -1,0 +1,13 @@
+{
+  "name": "Prośba o fakturę z załącznikiem",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "anna.nowak@klient.test",
+      "subject": "Faktura VAT do zamówienia 2024/1203",
+      "body": "Dzień dobry,\n\nproszę o wystawienie faktury VAT na firmę:\n\nBiuro Turystyczne Szczyt Anna Nowak\nul. Krupówki 12\n34-500 Zakopane\nNIP 736-123-45-67\n\nPotwierdzenie zamówienia w załączniku.\n\nZ poważaniem\nAnna Nowak\nBiuro Turystyczne Szczyt",
+      "attachment": true,
+      "expected": {"category": "invoice", "has_attachments": true, "forwarded_to": "ksiegowosc@halny.test"}
+    }
+  ]
+}

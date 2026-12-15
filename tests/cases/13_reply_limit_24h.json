@@ -1,0 +1,18 @@
+{
+  "name": "Limit jednej autoodpowiedzi na 24 h",
+  "channel": "imap",
+  "messages": [
+    {
+      "from": "jan.kowalski@klient.test",
+      "subject": "Impregnacja butów",
+      "body": "Dzień dobry,\n\nczym najlepiej zaimpregnować skórzane buty trekkingowe przed zimą? I czy wosk do skóry kupię u Was w sklepie stacjonarnym?\n\nJan Kowalski",
+      "expected": {"replied": true}
+    },
+    {
+      "from": "jan.kowalski@klient.test",
+      "subject": "sznurówki",
+      "body": "A jeszcze jedno, są do Ridge'ów zapasowe sznurówki?\n\nJK",
+      "expected": {"replied": false}
+    }
+  ]
+}

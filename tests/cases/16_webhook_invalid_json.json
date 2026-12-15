@@ -1,0 +1,10 @@
+{
+  "name": "Webhook z niepoprawnym JSON-em",
+  "channel": "webhook",
+  "messages": [
+    {
+      "raw": "{\"from\": \"jan.kowalski@klient.test\", \"subject\": \"Raki\", \"body\": \"Czy raki Halny pasują do butów bez rantów?\"",
+      "expected": {"status": 422}
+    }
+  ]
+}
