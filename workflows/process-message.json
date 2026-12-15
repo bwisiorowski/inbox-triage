@@ -109,6 +109,81 @@
           "name": "SMTP kontakt@halny.test"
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "const departments = {\n  complaint: 'reklamacje@halny.test',\n  invoice: 'ksiegowosc@halny.test',\n  quote_request: 'sprzedaz@halny.test',\n};\n\nconst attachments = $json.has_attachments\n  ? 'tak (pliki są w oryginale na kontakt@halny.test)'\n  : 'nie';\n\nreturn {\n  json: {\n    ...$json,\n    department_email: departments[$json.category] ?? '',\n    forward_subject: `[${$json.category}] ${$json.subject || '(bez tematu)'}`,\n    forward_body:\n      `Od: ${$json.from}\\n` +\n      `Odebrano: ${$json.received_at}\\n` +\n      `Załączniki: ${attachments}\\n` +\n      `Klasyfikacja: ${$json.category} (${$json.classified_by})\\n\\n` +\n      `${$json.body}`,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        176
+      ],
+      "id": "9bc80ed3-0681-43c1-94d7-7f99322621fd",
+      "name": "Build forward"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a3c8bf02-8981-4877-9130-bf44fb7b18eb",
+              "leftValue": "={{ $json.department_email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        176
+      ],
+      "id": "7466bd13-69b9-4b7d-8648-7324944a9df9",
+      "name": "Has department?"
+    },
+    {
+      "parameters": {
+        "fromEmail": "Sklep Halny <kontakt@halny.test>",
+        "toEmail": "={{ $json.department_email }}",
+        "subject": "={{ $json.forward_subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.forward_body }}",
+        "options": {
+          "appendAttribution": false,
+          "replyTo": "={{ $json.from }}"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        80
+      ],
+      "id": "7bffa1df-f08e-47a0-9a8f-18686a93c2cb",
+      "name": "Send an Email",
+      "webhookId": "260a7369-3661-4cc5-b7b7-1fa5aa368dd1",
+      "credentials": {
+        "smtp": {
+          "id": "xvpPYU91xskvd3KF",
+          "name": "SMTP kontakt@halny.test"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -129,6 +204,11 @@
         [
           {
             "node": "Should reply?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build forward",
             "type": "main",
             "index": 0
           }
@@ -156,6 +236,28 @@
           }
         ]
       ]
+    },
+    "Build forward": {
+      "main": [
+        [
+          {
+            "node": "Has department?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has department?": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -163,7 +265,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "dff7157d-54d9-44aa-af48-9014c7851e20",
+  "versionId": "cde5c6b6-ef7b-4853-a763-05f6cfe70177",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "8e682ec39ff78b1af552ac3ae2bf35ba690d42adc139fc1d86ac2af59c285aaa"
