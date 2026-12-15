@@ -4,25 +4,9 @@ Automatyczna obsługa skrzynki kontaktowej fikcyjnego sklepu górskiego „Halny
 
 ## Jak to działa
 
-```mermaid
-flowchart TB
-    mail["Mail na kontakt@halny.test"] --> A["imap-intake"]
-    form["Formularz na stronie"] --> B["contact-webhook"]
-    A --> C
-    B --> C
+![Architektura: dwa wejścia, wspólny przepływ process-message, jego skutki i obsługa błędów](docs/architecture.svg)
 
-    subgraph C["process-message"]
-        direction LR
-        llm["Bielik<br/>(Ollama)"] --> cls["Classify<br/>reguły jako zapas"] --> lim["Limit 24h"] --> dec["Decide"]
-    end
-
-    C --> reply["Autoodpowiedź<br/>do klienta"]
-    C --> fwd["Przekazanie<br/>do działu"]
-    C --> log[("email_log<br/>Postgres")]
-
-    C -. błąd .-> E["error-handler"]
-    E --> admin["Mail do admina"]
-```
+Przy awarii każdy z trzech przepływów wywołuje `error-handler`, który wysyła maila do admina.
 
 Projekt składa się z czterech przepływów (pliki w `workflows/`):
 
