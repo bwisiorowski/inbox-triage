@@ -8,7 +8,7 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.3,
       "position": [
-        0,
+        -96,
         -16
       ],
       "id": "664384b9-0426-463c-ab19-cca43a32aeb4",
@@ -21,7 +21,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        208,
+        48,
         -16
       ],
       "id": "aa0b1a40-f46f-4832-9963-073995114e95",
@@ -124,7 +124,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const NO_REPLY_SENDERS = /^(no-?reply|mailer-daemon|postmaster)@|@halny\\.test$/i;\n\nconst departments = {\n  complaint: 'reklamacje@halny.test',\n  invoice: 'ksiegowosc@halny.test',\n  quote_request: 'sprzedaz@halny.test',\n};\n\nconst replies = {\n  complaint:\n    'dziękujemy za zgłoszenie reklamacji. Przekazaliśmy je do działu reklamacji, ' +\n    'który odezwie się w ciągu 3 dni roboczych. Jeśli w wiadomości nie było numeru zamówienia ' +\n    'albo zdjęć uszkodzenia, prosimy o ich dosłanie w odpowiedzi na tego maila.',\n  invoice:\n    'prośba o fakturę trafiła do naszej księgowości. Fakturę wyślemy na ten adres ' +\n    'w ciągu 2 dni roboczych. Prosimy upewnić się, że podali Państwo NIP i numer zamówienia.',\n  quote_request:\n    'dziękujemy za zainteresowanie współpracą. Dział sprzedaży przygotuje ofertę ' +\n    'i skontaktuje się z Państwem w ciągu 2 dni roboczych.',\n  order_status:\n    'status zamówienia można sprawdzić w zakładce „Moje zamówienia” na naszej stronie. ' +\n    'Jeśli paczka została już nadana, znajdą tam Państwo również numer do śledzenia przesyłki.',\n  other:\n    'dziękujemy za wiadomość. Odpowiemy najszybciej, jak to możliwe, ' +\n    'zwykle w ciągu 2 dni roboczych.',\n};\n\nconst subject = ($json.subject || '').trim();\nconst attachments = $json.has_attachments\n  ? 'tak (pliki są w oryginale na kontakt@halny.test)'\n  : 'nie';\n\nreturn {\n  json: {\n    ...$json,\n    should_reply: !$json.auto_submitted && !NO_REPLY_SENDERS.test($json.from),\n    department_email: departments[$json.category] ?? '',\n    reply_subject: /^re:/i.test(subject) ? subject : `Re: ${subject || 'Wiadomość do sklepu Halny'}`,\n    reply_body: `Dzień dobry,\\n\\n${replies[$json.category]}\\n\\nPozdrawiamy,\\nZespół sklepu Halny`,\n    forward_subject: `[${$json.category}] ${subject || '(bez tematu)'}`,\n    forward_body:\n      `Od: ${$json.from}\\n` +\n      `Odebrano: ${$json.received_at}\\n` +\n      `Załączniki: ${attachments}\\n` +\n      `Klasyfikacja: ${$json.category} (${$json.classified_by})\\n\\n` +\n      `${$json.body}`,\n  },\n};"
+        "jsCode": "const mail = $('Classify (rules)').item.json;\nconst recentReplies = $json.recent_replies;\n\n// Ochrona przed pętlą\n\nconst NO_REPLY_SENDERS = /^(no-?reply|mailer-daemon|postmaster)@|@halny\\.test$/i;\n\nconst departments = {\n  complaint: 'reklamacje@halny.test',\n  invoice: 'ksiegowosc@halny.test',\n  quote_request: 'sprzedaz@halny.test',\n};\n\nconst replies = {\n  complaint:\n    'dziękujemy za zgłoszenie reklamacji. Przekazaliśmy je do działu reklamacji, ' +\n    'który odezwie się w ciągu 3 dni roboczych. Jeśli w wiadomości nie było numeru zamówienia ' +\n    'albo zdjęć uszkodzenia, prosimy o ich dosłanie w odpowiedzi na tego maila.',\n  invoice:\n    'prośba o fakturę trafiła do naszej księgowości. Fakturę wyślemy na ten adres ' +\n    'w ciągu 2 dni roboczych. Prosimy upewnić się, że podali Państwo NIP i numer zamówienia.',\n  quote_request:\n    'dziękujemy za zainteresowanie współpracą. Dział sprzedaży przygotuje ofertę ' +\n    'i skontaktuje się z Państwem w ciągu 2 dni roboczych.',\n  order_status:\n    'status zamówienia można sprawdzić w zakładce „Moje zamówienia” na naszej stronie. ' +\n    'Jeśli paczka została już nadana, znajdą tam Państwo również numer do śledzenia przesyłki.',\n  other:\n    'dziękujemy za wiadomość. Odpowiemy najszybciej, jak to możliwe, ' +\n    'zwykle w ciągu 2 dni roboczych.',\n};\n\nconst subject = (mail.subject || '').trim();\nconst attachments = mail.has_attachments\n  ? 'tak (pliki są w oryginale na kontakt@halny.test)'\n  : 'nie';\n\nreturn {\n  json: {\n    ...mail,\n    should_reply:\n      !mail.auto_submitted &&\n      !NO_REPLY_SENDERS.test(mail.from) &&\n      recentReplies === 0, // najwyżej jedna autoodpowiedź na adres na 24 h\n    department_email: departments[mail.category] ?? '',\n    reply_subject: /^re:/i.test(subject) ? subject : `Re: ${subject || 'Wiadomość do sklepu Halny'}`,\n    reply_body: `Dzień dobry,\\n\\n${replies[mail.category]}\\n\\nPozdrawiamy,\\nZespół sklepu Halny`,\n    forward_subject: `[${mail.category}] ${subject || '(bez tematu)'}`,\n    forward_body:\n      `Od: ${mail.from}\\n` +\n      `Odebrano: ${mail.received_at}\\n` +\n      `Załączniki: ${attachments}\\n` +\n      `Klasyfikacja: ${mail.category} (${mail.classified_by})\\n\\n` +\n      `${mail.body}`,\n  },\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -314,6 +314,29 @@
           "name": "Postgres halny"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT count(*)::int AS recent_replies\nFROM email_log\nWHERE sender = $1\n  AND replied\n  AND received_at > now() - interval '24 hours';",
+        "options": {
+          "queryReplacement": "={{ $json.from }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "c97608f5-b5fa-4fd6-91da-3cf01a11ca9e",
+      "name": "Count replies (24h)",
+      "credentials": {
+        "postgres": {
+          "id": "2QlLAFS24LzRbGnz",
+          "name": "Postgres halny"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -333,7 +356,7 @@
       "main": [
         [
           {
-            "node": "Decide",
+            "node": "Count replies (24h)",
             "type": "main",
             "index": 0
           }
@@ -382,6 +405,17 @@
           }
         ]
       ]
+    },
+    "Count replies (24h)": {
+      "main": [
+        [
+          {
+            "node": "Decide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -389,7 +423,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "4bf5be60-94cb-4257-ac86-100e8e973b82",
+  "versionId": "0f3c6b7d-fc90-44e6-9d40-deee024112cd",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "8e682ec39ff78b1af552ac3ae2bf35ba690d42adc139fc1d86ac2af59c285aaa"
