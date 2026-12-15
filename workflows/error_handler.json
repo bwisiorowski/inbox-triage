@@ -1,0 +1,70 @@
+{
+  "name": "error_handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5f55ebaf-660e-422b-928a-e50d25b695d1",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n Halny <kontakt@halny.test>",
+        "toEmail": "admin@halny.test",
+        "subject": "=[n8n] Błąd w {{ $json.workflow.name }}",
+        "emailFormat": "text",
+        "text": "=Przepływ: {{ $json.workflow.name }}\nWęzeł: {{ $json.execution.lastNodeExecuted }}\nBłąd: {{ $json.execution.error.message }}\nWykonanie: {{ $json.execution.url }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "77f29738-06dd-47ba-9ae7-f24ff9a4ebd1",
+      "name": "Notify admin",
+      "webhookId": "08bdd5e7-9f68-4f9c-835f-182cec3bb3f2",
+      "credentials": {
+        "smtp": {
+          "id": "xvpPYU91xskvd3KF",
+          "name": "SMTP kontakt@halny.test"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Notify admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "db174026-3934-4d91-b006-611f5416b43c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8e682ec39ff78b1af552ac3ae2bf35ba690d42adc139fc1d86ac2af59c285aaa"
+  },
+  "nodeGroups": [],
+  "id": "qXEulwOEjid7SW3o",
+  "tags": []
+}
