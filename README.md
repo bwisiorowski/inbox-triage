@@ -6,8 +6,6 @@ Automatyczna obsługa skrzynki kontaktowej fikcyjnego sklepu górskiego „Halny
 
 ![Architektura: dwa wejścia, wspólny przepływ process-message, jego skutki i obsługa błędów](docs/architecture.svg)
 
-Przy awarii każdy z trzech przepływów wywołuje `error-handler`, który wysyła maila do admina.
-
 Projekt składa się z czterech przepływów (pliki w `workflows/`):
 
 - `imap-intake` odbiera maile ze skrzynki kontakt@halny.test i zamienia je na wspólny format JSON.
@@ -29,11 +27,11 @@ Autoodpowiedź dostaje klient z każdej kategorii, chyba że zadziała ochrona p
 
 ## Wymagania
 
-- Docker Desktop albo, na Linuksie, Docker z Compose
+- Docker Desktop albo, na Linuxie, Docker z Compose
 - Python 3.12, potrzebny tylko do testów
 - Ollama z modelem `SpeakLeash/bielik-11b-v3.1-instruct:Q6_K`. To opcja: bez modelu wiadomości klasyfikują reguły słów kluczowych.
 
-Wersje obrazów są przypięte: n8n 3.5.8, Postgres 16, GreenMail 2.1.18.
+Wersje obrazów są przypięte w `docker-compose.yml`: n8n 3.5.8, GreenMail 2.1.18 i Postgres 16 (tylko wersja główna).
 
 ## Uruchomienie
 
@@ -84,7 +82,7 @@ Wersje obrazów są przypięte: n8n 3.5.8, Postgres 16, GreenMail 2.1.18.
    - w węzłach Execute Workflow wybierz ponownie `process-message`, bo ID przepływów u ciebie będą inne niż w plikach,
    - w ustawieniach `imap-intake`, `contact-webhook` i `process-message` ustaw Error Workflow na `error-handler`.
 
-7. Opublikuj przepływy w tej kolejności: `process-message`, `contact-webhook`, `imap-intake`. Opublikowany przepływ może wywołać tylko opublikowany podprzepływ.
+7. Opublikuj wszystkie cztery przepływy w tej kolejności: `error-handler`, `process-message`, `contact-webhook`, `imap-intake`. Opublikowany przepływ może wywołać tylko opublikowany podprzepływ.
 
 8. Opcjonalnie pobierz model:
 
@@ -112,7 +110,7 @@ Nagłówki: `X-API-Key: <klucz>` i `Content-Type: application/json`. Body ma trz
 | 422 | niepoprawny JSON | format n8n: `code`, `message`, `hint` |
 | 500 | błąd wewnętrzny | `{"message":"Error in workflow"}`, bez szczegółów (te idą do admina) |
 
-Przykład z curl (bash, Git Bash, Linux, macOS):
+Przykład z curlem (bash, Git Bash, Linux, macOS):
 
 ```bash
 curl -X POST http://localhost:5678/webhook/contact \
@@ -139,9 +137,9 @@ python -m venv .venv
 .venv\Scripts\python tests\run_tests.py
 ```
 
-Na Linuksie i macOS zamiast `.venv\Scripts\python` jest `.venv/bin/python`. Cały przebieg trwa kilka minut. Gdy któryś przypadek nie przejdzie, skrypt kończy się kodem różnym od zera.
+Na Linuxie i macOS zamiast `.venv\Scripts\python` jest `.venv/bin/python`. Cały przebieg trwa kilka minut. Gdy któryś przypadek nie przejdzie, skrypt kończy się kodem różnym od zera.
 
-Z opcją `--classifier llm` albo `--classifier rules` każda sprawdzana wiadomość musi mieć w kolumnie `classified_by` wskazany mechanizm. Bez opcji ta kolumna nie jest sprawdzana.
+Z opcją `--classifier llm` albo `--classifier rules` każda sprawdzana wiadomość musi mieć w kolumnie `classified_by` podaną wartość. Bez opcji ta kolumna nie jest sprawdzana.
 
 Jak działa runner:
 
@@ -152,15 +150,15 @@ Jak działa runner:
 
 Z Bielikiem wynik to 19/19. Bez Ollamy, na samych regułach, też 19/19. Raport z ostatniego przebiegu jest w `tests/results.md`.
 
-Testy złapały już prawdziwe błędy. Pierwszy przebieg dał 17/19: mail z pustym tematem kończył się błędem bazy (NULL w kolumnie `subject`), a nagłówek `Auto-Submitted: no` był traktowany jak wiadomość automatyczna, więc klient nie dostawał odpowiedzi. Później, przy wyniku 19/19, okazało się, że model po cichu nie działał. Ollama odrzucała każde zapytanie z polem `format`, a zielony wynik dawały reguły zapasowe. Dlatego powstała opcja `--classifier`: z `--classifier llm` taka sytuacja kończy się czerwonym testem.
+Pierwszy przebieg dał 17/19 i wyłapał dwa błędy. Mail z pustym tematem wywalał zapis do bazy (`subject` był NULL-em), a `Auto-Submitted: no` było traktowane jak wiadomość automatyczna, więc klient nie dostawał odpowiedzi. Trzeci błąd testy przepuściły: było 19/19, a model w ogóle nie działał. Ollama odrzucała każde zapytanie z polem `format` i wszystko klasyfikowały reguły. Stąd opcja `--classifier`: z `--classifier llm` taki przebieg kończy się na czerwono.
 
 Uwaga: przed każdym przypadkiem runner usuwa z `email_log` wpisy nadawców testowych, żeby limit 24h z poprzednich przypadków nie psuł wyników. Uruchamiaj go więc tylko na lokalnej instancji.
 
 ## Decyzje projektowe
 
 - Zamiast prawdziwej skrzynki jest GreenMail. Testy są przez to powtarzalne, nie ma w nich prawdziwych danych i wszystko zostaje na komputerze. Szyfrowanie jest wyłączone, bo serwer działa lokalnie. Przy prawdziwej skrzynce byłby IMAP na porcie 993 i SMTP na 465 albo 587, z TLS.
-- Oba wejścia wywołują ten sam podprzepływ `process-message`. Logika jest w jednym miejscu, więc webhook dostał całą obsługę bez dodatkowej pracy.
-- Decyzję podejmuje jeden węzeł (`Decide`), a działania są w osobnych węzłach. Log musi znać jednocześnie `replied` i `forwarded_to`, a poza tym taki podział łatwiej przetestować.
+- Oba wejścia wywołują ten sam podprzepływ `process-message`. Logika jest w jednym miejscu i zmienia się ją raz.
+- Decyzję podejmuje jeden węzeł (`Decide`), a działania są w osobnych węzłach, bo log musi znać jednocześnie `replied` i `forwarded_to`.
 - Ochrona przed pętlą autoresponderów ma kilka warstw. System nie odpisuje, gdy:
   - wiadomość ma nagłówek `Auto-Submitted` z wartością inną niż `no` (RFC 3834),
   - nadawca to adres w rodzaju noreply@, mailer-daemon@ albo postmaster@,
@@ -171,28 +169,27 @@ Uwaga: przed każdym przypadkiem runner usuwa z `email_log` wpisy nadawców test
   - kolumna z adresem nazywa się `sender`, bo `from` to słowo kluczowe SQL,
   - indeks `(sender, received_at)` jest pod zapytanie o limit 24h,
   - nie ma w nim treści maila. Do statystyk i limitu nie jest potrzebna, a jej przechowywanie to dodatkowy kłopot z RODO.
-- Zapytanie o limit dostaje adres nadawcy jako parametr `$1`, więc treść pola `from` nie zmieni samego SQL-a. To ochrona przed SQL injection.
+- Adres nadawcy trafia do zapytania o limit jako parametr `$1`, a nie jest wklejany w SQL.
 - Bielik:
   - to polski model do polskiego sklepu i działa lokalnie, więc maile nie trafiają do chmury,
-  - wersja Q6_K, bo jakość jest prawie taka jak w Q8, a model mieści się w 16 GB,
+  - wersja Q6_K: zajmuje 9,2 GB, a w testach nie pomyliła kategorii,
   - `temperature: 0` daje powtarzalne wyniki, a `think: false` wyłącza rozpisywanie rozumowania,
   - gdy model nie odpowie albo odpowie bez sensu, klasyfikują reguły, więc poczta działa także bez niego,
   - kolumna `classified_by` pokazuje, kto klasyfikował: `llm` albo `rules`.
-- Kategorię od modelu sprawdza kod. Cokolwiek model napisze, także po próbie prompt injection w treści maila, dalej trafi tylko jedna z pięciu kategorii.
+- Kategorię od modelu sprawdza kod, więc nawet udany prompt injection może najwyżej wysłać maila do złego działu.
 - Szczegóły błędów dostaje admin mailem, a klient API widzi tylko ogólne 500. Wewnętrzne komunikaty mogłyby pomóc atakującemu.
-- Wersje obrazów są przypięte, żeby uruchomienie dało się powtórzyć.
 
 ## Ograniczenia
 
-- Węzeł Send Email nie dodaje do autoodpowiedzi nagłówka `Auto-Submitted: auto-replied`. Rekompensuje to limit 24h.
+- Węzeł Send Email nie dodaje do autoodpowiedzi nagłówka `Auto-Submitted: auto-replied`. Przed pętlą chroni wtedy limit 24h.
 - Brak klucza API daje kod 403, choć pasowałby tu 401. Tak odpowiada sam n8n.
 - Odpowiedź 422 przy złym JSON-ie ma format n8n (`code`, `message`, `hint`), inny niż reszta odpowiedzi API.
 - Log zapisuje decyzję, a nie potwierdzenie wysyłki. Gałąź logu wykonuje się ostatnia, więc jeśli zapis do logu się nie uda, odpowiedź mogła już wyjść. Admin dostaje wtedy powiadomienie.
-- Gałąź logu musi leżeć najniżej na płótnie. n8n wykonuje gałęzie od góry do dołu, a podprzepływ zwraca wynik ostatniego węzła. Jest o tym notatka w samym przepływie.
+- Gałąź logu musi leżeć najniżej w edytorze. n8n wykonuje gałęzie od góry do dołu, a podprzepływ zwraca wynik ostatniego węzła. Jest o tym notatka w samym przepływie.
 - Awaria w `process-message` daje dwa maile do admina: jeden z podprzepływu i jeden z przepływu, który go wywołał.
 - Załączniki nie są przekazywane do działów. Dział dostaje tylko informację, że były.
 - Po każdej zmianie `process-message` trzeba go ponownie opublikować.
-- Przepływ błędów reaguje tylko na opublikowane przepływy, nie na ręczne uruchomienia w edytorze.
+- `error-handler` reaguje tylko na opublikowane przepływy, nie na ręczne uruchomienia w edytorze.
 - Wymuszony format JSON (`format`) w Ollamie 0.40.22 nie działa z Bielikiem (błąd inicjalizacji samplerów), dlatego kategorię weryfikuje kod.
 - GreenMail trzyma pocztę w pamięci, więc restart kontenera czyści skrzynki.
 - Reguły zapasowe są proste: szukają słów kluczowych, a przy konflikcie wygrywa kategoria sprawdzana wcześniej.
